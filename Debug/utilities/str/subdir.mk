@@ -1,0 +1,31 @@
+################################################################################
+# Automatically-generated file. Do not edit!
+################################################################################
+
+# Add inputs and outputs from these tool invocations to the build variables 
+C_SRCS += \
+../utilities/str/fsl_str.c 
+
+C_DEPS += \
+./utilities/str/fsl_str.d 
+
+OBJS += \
+./utilities/str/fsl_str.o 
+
+
+# Each subdirectory must supply rules for building sources it contributes
+utilities/str/%.o: ../utilities/str/%.c utilities/str/subdir.mk
+	@echo 'Building file: $<'
+	@echo 'Invoking: MCU C Compiler'
+	arm-none-eabi-gcc -std=gnu99 -D__REDLIB__ -DCPU_MCXN947VDF -DCPU_MCXN947VDF_cm33 -DCPU_MCXN947VDF_cm33_core0 -DMCUXPRESSO_SDK -DSDK_DEBUGCONSOLE=0 -DMCUX_META_BUILD -DMCXN947_cm33_core0_SERIES -DCR_INTEGER_PRINTF -DPRINTF_FLOAT_ENABLE=0 -D__MCUXPRESSO -D__USE_CMSIS -DDEBUG -I"E:\NXP\Workspace\nxpcup-linefollower\drivers" -I"E:\NXP\Workspace\nxpcup-linefollower\CMSIS" -I"E:\NXP\Workspace\nxpcup-linefollower\CMSIS\m-profile" -I"E:\NXP\Workspace\nxpcup-linefollower\device" -I"E:\NXP\Workspace\nxpcup-linefollower\device\periph" -I"E:\NXP\Workspace\nxpcup-linefollower\utilities" -I"E:\NXP\Workspace\nxpcup-linefollower\utilities\str" -I"E:\NXP\Workspace\nxpcup-linefollower\utilities\debug_console_lite" -I"E:\NXP\Workspace\nxpcup-linefollower\component\uart" -I"E:\NXP\Workspace\nxpcup-linefollower\CMSIS_driver\Include" -I"E:\NXP\Workspace\nxpcup-linefollower\board" -I"E:\NXP\Workspace\nxpcup-linefollower\source" -I"E:\NXP\Workspace\nxpcup-linefollower\include" -O0 -fno-common -g3 -gdwarf-4 -mcpu=cortex-m33 -c -ffunction-sections -fdata-sections -fno-builtin -imacros "E:\NXP\Workspace\nxpcup-linefollower\source\mcux_config.h" -fmerge-constants -fmacro-prefix-map="$(<D)/"= -mcpu=cortex-m33 -mfpu=fpv5-sp-d16 -mfloat-abi=hard -mthumb -D__REDLIB__ -fstack-usage -specs=redlib.specs -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@:%.o=%.o)" -MT"$(@:%.o=%.d)" -o "$@" "$<"
+	@echo 'Finished building: $<'
+	@echo ' '
+
+
+clean: clean-utilities-2f-str
+
+clean-utilities-2f-str:
+	-$(RM) ./utilities/str/fsl_str.d ./utilities/str/fsl_str.o
+
+.PHONY: clean-utilities-2f-str
+
