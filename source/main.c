@@ -76,7 +76,7 @@ static const float sensorWeight[8] = {
 #define CONTROL_MS       1U     /* bucla de control la 1 kHz */
 #define START_DELAY_MS    5000U
 
-#define BASE_SPEED      30.0f
+#define BASE_SPEED      26.0f
 #define MAX_SPEED       75.0f   /* limita inclusiv la intrarea in viraj */
 #define MAX_TURN        42.0f   /* corectia maxima fata de viteza medie */
 #define TRIM             0.0f   /* pozitiv vireaza la dreapta */
@@ -133,9 +133,9 @@ static const float sensorWeight[8] = {
 #error "BACK_R_EXTRA_MS: 0, 2, 4 sau 6"
 #endif
 #define BACK_R_ADD_PWM     13.0f
-#define BACK_L_KICK_PWM    61.0f
-#define BACK_L_MAIN_PWM    61.0f  /* doar in faza rapida a intoarcerii */
-#define KICK180_MS         18U
+#define BACK_L_KICK_PWM    70.0f
+#define BACK_L_MAIN_PWM    62.0f  /* doar in faza rapida a intoarcerii */
+#define KICK180_MS         20U
 #define KICK180_PWM        75.0f
 #define PIVOT_PWM          45.0f
 #define BACK_PWM           47.0f
@@ -199,7 +199,7 @@ static const float sensorWeight[8] = {
 #define EXIT_MS           12U      /* centru sau alb stabil dupa banda transversala */
 #define REARM_MS          18U      /* separatie minima dupa un viraj */
 #define APPROACH_MS       20U      /* linie centrata inainte de o fundatura */
-#define END_WHITE_MS      55U      /* confirmare pe alb, cu ambele motoare oprite */
+#define END_WHITE_MS      45U      /* alb stabil putin mai scurt pentru fundatura */
 #define STOP_WIDE_MS      185U     /* oprire prudenta pe negru complet persistent */
 #define FINISH_IS_PAD     0        /* 1 doar daca o zona neagra mare e sosirea */
 #define BACK_SETTLE_MS    75U      /* doar la 180, pauza inainte de inversare */
@@ -377,6 +377,7 @@ static int16_t Command(Wheel *w, float pwm, uint32_t now, float limit)
 }
 static void Output(float left, float right, float limit, uint32_t ttl)
 {
+
     uint32_t now = ms;
     int16_t a = Command(&wheelL, TEST_ONLY ? 0 : left, now, limit);
     int16_t b = Command(&wheelR, TEST_ONLY ? 0 : right, now, limit);
@@ -396,6 +397,7 @@ static void Drive(float left, float right)
 {
     Output(left,right,MAX_SPEED,WATCHDOG_MS);
 }
+
 
 typedef struct {
     PORT_Type *port;
@@ -507,7 +509,7 @@ static void UpdatePID(float position, uint32_t now)
     float brake = Clamp(BRAKE_GAIN * AbsF(pid.slope), 0, BRAKE_LIMIT);
     float target = BASE_SPEED - (BASE_SPEED - MIN_BASE) * curve - brake;
     if (AbsF(raw) >= EDGE_ERROR) target = MIN_BASE;
-    pid.speed = Clamp(target, MIN_BASE, pid.speed + ACCEL_PER_S * dt);
+    pid.speed = Clamp(target, MIN_BASE, BASE_SPEED);
     float speed = pid.speed;
     float limit = Clamp(MAX_SPEED - speed, 0, speed);
     if (limit > MAX_TURN) limit = MAX_TURN;
@@ -1244,7 +1246,7 @@ static void Probe(uint32_t now)
         Stop("CALIBRARE - VERIFICA AXUL"); return;
     }
     if (arms) armLast=now;
-    if (Stable(&pad,line==SENSOR_MASK,now,STOP_WIDE_MS)) {
+    if (FINISH_IS_PAD && Stable(&pad,line==SENSOR_MASK,now,STOP_WIDE_MS)) {
         Stop(FINISH_IS_PAD?"SOSIRE":"NEGRU LAT - POSIBILA SOSIRE"); return;
     }
     uint32_t t=now-stateAt;
@@ -1296,7 +1298,7 @@ static void Probe(uint32_t now)
             stripeMs=stripeMs?(2U*stripeMs+w+1U)/3U:w;
         }
     }
-    if (!frontKnown && empty && stripeMs && pending.exits==(BITDIR(S)|BITDIR(D)) &&
+    if (FINISH_IS_PAD && !frontKnown && empty && stripeMs && pending.exits==(BITDIR(S)|BITDIR(D)) &&
         pending.width>=MARK_RATIO*stripeMs) {
         Stop(FINISH_IS_PAD?"SOSIRE":"BARA LATA - POSIBILA SOSIRE"); return;
     }
@@ -1330,7 +1332,15 @@ static void Probe(uint32_t now)
         }
         Decide(now); return;
     }
-    if (t>=driveTime+PROBE_GRACE_MS) { Stop("IESIRE NECLARA"); return; }
+    if (t>=driveTime+PROBE_GRACE_MS) {
+        /* A lateral branch is already confirmed; decide from it instead of
+         * leaving both motors stopped because the front check was ambiguous. */
+        if (pending.exits) {
+            if (straight) pending.exits |= BITDIR(F);
+            Decide(now);
+        } else Stop("IESIRE NECLARA");
+        return;
+    }
     if (t>=startTurn) { Drive(0,0); return; }
     /* Dupa trecerea barei transversale pastram directia cu corectii limitate. */
     float p;
