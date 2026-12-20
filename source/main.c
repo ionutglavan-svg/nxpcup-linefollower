@@ -76,7 +76,7 @@ static const float sensorWeight[8] = {
 #define CONTROL_MS       1U     /* bucla de control la 1 kHz */
 #define START_DELAY_MS    5000U
 
-#define BASE_SPEED      28.0f
+#define BASE_SPEED      30.0f
 #define MAX_SPEED       75.0f   /* limita inclusiv la intrarea in viraj */
 #define MAX_TURN        42.0f   /* corectia maxima fata de viteza medie */
 #define TRIM             0.0f   /* pozitiv vireaza la dreapta */
@@ -133,12 +133,12 @@ static const float sensorWeight[8] = {
 #error "BACK_R_EXTRA_MS: 0, 2, 4 sau 6"
 #endif
 #define BACK_R_ADD_PWM     13.0f
-#define BACK_L_KICK_PWM    56.0f
-#define BACK_L_MAIN_PWM    56.0f  /* doar in faza rapida a intoarcerii */
-#define KICK180_MS         14U
+#define BACK_L_KICK_PWM    61.0f
+#define BACK_L_MAIN_PWM    61.0f  /* doar in faza rapida a intoarcerii */
+#define KICK180_MS         18U
 #define KICK180_PWM        75.0f
-#define PIVOT_PWM          43.0f
-#define BACK_PWM           43.0f
+#define PIVOT_PWM          45.0f
+#define BACK_PWM           47.0f
 #define PIVOT_APPROACH     34.0f
 /* Profil stanga: reducem viteza mai devreme si eliminam impulsul la centru. */
 #define LEFT_BRAKE_MS 80U
